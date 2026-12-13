@@ -58,7 +58,7 @@ const description = "Place stakes and trellises in a small garden. The sun cross
           <ul class="plants" id="plants"></ul>
 
           <h2 class="small-head">Your pieces</h2>
-          <div class="tray" id="tray" role="radiogroup" aria-label="Piece to place"></div>
+          <div class="tray" id="tray" role="group" aria-label="Piece to place"></div>
           <p class="hint" id="hint" aria-live="polite"></p>
 
           <div class="actions">
@@ -67,7 +67,7 @@ const description = "Place stakes and trellises in a small garden. The sun cross
             <button class="ghost" id="clear-btn" type="button">Clear</button>
           </div>
 
-          <div class="win" id="win" hidden>
+          <div class="win" id="win" role="status" hidden>
             <p class="win-title" id="win-title">Everything grows.</p>
             <p class="win-text" id="win-text"></p>
             <button class="primary" id="next-btn" type="button">Next plot</button>

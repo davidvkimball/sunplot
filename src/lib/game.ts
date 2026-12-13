@@ -33,7 +33,7 @@ const els = {
   levelGrid: $("level-grid"),
 };
 
-const progress = loadProgress();
+const progress = loadProgress(LEVELS.map((l) => l.id));
 const sound = new Sound(progress.sound);
 
 let levelIndex = Math.min(progress.current, LEVELS.length - 1);
@@ -94,7 +94,7 @@ function buildBoard() {
       b.className = `cell cell-${cell.t}`;
       b.dataset.i = String(i);
       b.setAttribute("role", "gridcell");
-      b.innerHTML = `<span class="shade-layer"></span><span class="glyph"></span><span class="ring"></span>`;
+      b.innerHTML = `<span class="shade-layer"></span><span class="glyph"></span><span class="ring"></span><span class="count"></span>`;
       b.addEventListener("click", () => {
         cursor = i;
         act(i);
@@ -107,6 +107,10 @@ function buildBoard() {
     }
     els.board.appendChild(row);
   }
+}
+
+function focusBoard() {
+  cellButtons()[cursor]?.focus();
 }
 
 function cellButtons() {
@@ -125,7 +129,7 @@ function describeCell(i: number, shadedNow: boolean | null) {
   const piece = placed.get(i);
   let what: string;
   if (piece) what = piece === "stake" ? "stake (press to remove)" : "trellis (press to remove)";
-  else if (c.t === "soil") what = "open soil";
+  else if (c.t === "soil") what = left(tool) > 0 || left(tool === "stake" ? "trellis" : "stake") > 0 ? `open soil (press to place a ${left(tool) > 0 ? tool : tool === "stake" ? "trellis" : "stake"})` : "open soil";
   else if (c.t === "plant") what = SPECIES_NAME(c.species);
   else what = { path: "path", rock: "rock", wall: "shed wall", tree: "pear tree" }[c.t];
   const light = shadedNow === null ? "" : shadedNow ? ", in shade" : ", in sun";
@@ -152,11 +156,11 @@ function render() {
     if (hour === ALL_DAY) {
       const n = result.shade.reduce((a, s) => a + (s[i] ? 1 : 0), 0);
       layer.style.opacity = String(n / 5);
-      layer.dataset.count = n ? String(n) : "";
+      b.querySelector(".count")!.textContent = n ? `${n}h` : "";
       shadedNow = null;
     } else {
       layer.style.opacity = result.shade[hour][i] ? "1" : "0";
-      layer.dataset.count = "";
+      b.querySelector(".count")!.textContent = "";
       shadedNow = result.shade[hour][i];
     }
     const status = result.plants.find((p) => p.cell === i);
@@ -171,8 +175,10 @@ function render() {
   renderHours();
   renderPlants(result.plants);
   renderTray();
+  const active = document.activeElement;
   els.undo.disabled = history.length === 0;
   els.clear.disabled = placed.size === 0;
+  if ((active === els.undo && els.undo.disabled) || (active === els.clear && els.clear.disabled)) focusBoard();
   els.board.dataset.hour = String(hour);
   if (result.solved && !solvedShown && playing === null) showWin();
   if (!result.solved) {
@@ -206,8 +212,10 @@ function renderStreaks() {
 
 function renderHours() {
   if (!els.hours.childElementCount) {
-    [...HOUR_LABELS, "All day"].forEach((label, h) => {
+    // Built in on-screen order, west to east: All day, 4 pm ... 8 am (east is on the right).
+    [...HOUR_LABELS, "All day"].map((label, h) => [label, h] as const).reverse().forEach(([label, h]) => {
       const b = document.createElement("button");
+      b.dataset.h = String(h);
       b.type = "button";
       b.className = "hour";
       b.setAttribute("role", "radio");
@@ -216,10 +224,11 @@ function renderHours() {
       els.hours.appendChild(b);
     });
   }
-  [...els.hours.children].forEach((b, h) => {
+  for (const b of els.hours.querySelectorAll<HTMLButtonElement>(".hour")) {
+    const h = Number(b.dataset.h);
     b.setAttribute("aria-checked", String(h === hour));
-    (b as HTMLButtonElement).tabIndex = h === hour ? 0 : -1;
-  });
+    b.tabIndex = h === hour ? 0 : -1;
+  }
   // East is on the right: the sun starts right, dips to the south, ends left.
   // The sun rides the dashed arc (a quadratic curve in a 400x90 box, drawn 90px tall).
   // East is on the right: 8 am sits at the right end, noon at the bottom, 4 pm at the left.
@@ -265,7 +274,6 @@ function renderTray() {
       b.type = "button";
       b.className = "tool";
       b.dataset.kind = kind;
-      b.setAttribute("role", "radio");
       b.innerHTML = `<span class="tool-glyph">${GLYPHS[kind]}</span><span class="tool-name">${kind === "stake" ? "Stake" : "Trellis"}<small>${kind === "stake" ? "1 tall, key 1" : "2 tall, key 2"}</small></span><span class="tool-count"></span>`;
       b.addEventListener("click", () => {
         tool = kind;
@@ -276,7 +284,7 @@ function renderTray() {
   }
   for (const b of els.tray.querySelectorAll<HTMLButtonElement>(".tool")) {
     const kind = b.dataset.kind as PieceKind;
-    b.setAttribute("aria-checked", String(tool === kind));
+    b.setAttribute("aria-pressed", String(tool === kind));
     b.querySelector(".tool-count")!.textContent = `${left(kind)} left`;
   }
 }
@@ -300,8 +308,11 @@ function act(i: number) {
   let kind = tool;
   if (left(kind) <= 0) {
     const other: PieceKind = kind === "stake" ? "trellis" : "stake";
-    if (left(other) > 0) kind = other;
-    else {
+    if (left(other) > 0) {
+      kind = other;
+      tool = other;
+      els.hint.textContent = `No ${tool === "stake" ? "trellises" : "stakes"} left, so that's a ${other}.`;
+    } else {
       els.hint.textContent = "No pieces left. Press a placed piece to pick it up.";
       sound.bump();
       return;
@@ -309,7 +320,7 @@ function act(i: number) {
   }
   history.push(new Map(placed));
   placed.set(i, kind);
-  els.hint.textContent = "";
+  if (kind === tool && !els.hint.textContent?.startsWith("No ")) els.hint.textContent = "";
   sound.place(kind);
   render();
 }
@@ -364,9 +375,13 @@ function showWin() {
     ? allDone
       ? "Every plot is planned. Thanks for gardening."
       : "That's the last plot. Some earlier plots are still waiting."
-    : `Every plant has its light from 8 to 4. ${LEVELS.length - progress.solved.length} plots to go.`;
+    : (() => {
+        const toGo = LEVELS.length - progress.solved.length;
+        return `Every plant has its light from 8 to 4. ${toGo === 0 ? "Every plot is grown." : toGo === 1 ? "1 plot to go." : `${toGo} plots to go.`}`;
+      })();
   els.next.textContent = last ? "See all plots" : "Next plot";
   els.win.hidden = false;
+  els.win.scrollIntoView?.({ block: "nearest", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   sound.win();
   updateProgressCount();
 }
@@ -420,13 +435,13 @@ els.hours.addEventListener("keydown", (e) => {
     // The buttons run east to west (8 am on the right), so Left is later.
     const h = (hour + (e.key === "ArrowLeft" ? 1 : 5)) % 6;
     setHour(h);
-    (els.hours.children[h] as HTMLElement).focus();
+    els.hours.querySelector<HTMLElement>(`[data-h="${h}"]`)?.focus();
   }
 });
 
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !document.querySelector("dialog[open]")) {
       e.preventDefault();
       undo();
     }
@@ -464,15 +479,20 @@ els.clear.addEventListener("click", () => {
   render();
 });
 els.next.addEventListener("click", () => {
-  if (levelIndex < LEVELS.length - 1) loadLevel(levelIndex + 1);
-  else openLevels();
+  if (levelIndex < LEVELS.length - 1) {
+    loadLevel(levelIndex + 1);
+    focusBoard();
+  } else openLevels();
 });
 els.levelsBtn.addEventListener("click", openLevels);
 els.helpBtn.addEventListener("click", () => els.helpDialog.showModal());
 for (const d of [els.levelsDialog, els.helpDialog]) {
   d.querySelector("[data-close]")!.addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => {
-    if (e.target === d) d.close();
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) d.close();
   });
 }
 const syncSound = () => {
@@ -491,6 +511,7 @@ loadLevel(levelIndex);
 if (!progress.seenHelp) {
   progress.seenHelp = true;
   saveProgress(progress);
+  els.helpDialog.showModal?.();
 }
 
 // Exposed for the scripted playthrough test.

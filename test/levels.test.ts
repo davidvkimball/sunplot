@@ -48,3 +48,11 @@ test("the cat in level 1 has exactly one spot", () => {
   const sol = solve(lv)!;
   assert.deepEqual([...sol.placed.keys()], [8]); // southwest of the cat at (1,1)
 });
+
+test("plot 2: the near trellis spot would shade the sunflower at 4, so only the far one works", () => {
+  const lv = parseLevel(LEVELS[1]);
+  assert.deepEqual([...solve(lv)!.placed.keys()], [15]);
+  const near = evaluate(lv, new Map([[11, "trellis"]]));
+  assert.equal(near.plants.find((p) => p.species.key === "C")!.happy, true);
+  assert.equal(near.plants.find((p) => p.species.key === "S")!.ok[4], false);
+});

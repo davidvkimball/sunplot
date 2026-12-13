@@ -31,6 +31,13 @@ const cells = () => [...doc.querySelectorAll(".cell")] as unknown as HTMLButtonE
 const key = (k: string, target: EventTarget = doc as unknown as EventTarget) =>
   target.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true }) as unknown as Event);
 
+test("first visit opens How to play; Close dismisses it", () => {
+  const help = $("#help-dialog");
+  assert.equal(help.hasAttribute("open"), true);
+  (help.querySelector("[data-close]") as HTMLButtonElement).click();
+  assert.equal(help.hasAttribute("open"), false);
+});
+
 test("opens on plot 1 with its title, plants and tray", () => {
   assert.equal(api.current(), 0);
   assert.equal($("#level-name").textContent, "Nap at two");
@@ -93,6 +100,7 @@ test("keyboard: arrows move, Enter places, Q/E/A change the hour", () => {
   assert.equal($("#board").dataset.hour, "3");
   key("a");
   assert.equal($("#board").dataset.hour, "5");
+  assert.ok(cells().some((b) => /^\dh$/.test(b.querySelector(".count")!.textContent!)), "all-day view shows hour counts");
   const shaded = cells().filter((b) => (b.querySelector(".shade-layer") as HTMLElement).style.opacity !== "0");
   assert.ok(shaded.length > 0, "all-day view shows shade");
 });

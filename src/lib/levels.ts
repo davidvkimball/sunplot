@@ -16,10 +16,10 @@ export const LEVELS: LevelDef[] = [
   {
     id: "mind",
     name: "Mind the sunflower",
-    note: "Shade Biscuit at 2 without putting the sunflower in shadow at any hour.",
-    rows: [".....", "..C.S", ".....", "....."],
-    stakes: 1,
-    trellises: 0,
+    note: "This time you have a trellis. It's twice as tall as a stake, so its shadow reaches twice as far. Shade Biscuit at 2 and keep the sunflower in sun all day.",
+    rows: [".....", "..C..", "..S..", ".....", "....."],
+    stakes: 0,
+    trellises: 1,
   },
   {
     id: "lunch",
@@ -32,7 +32,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: "pear",
     name: "Under the pear",
-    note: "The pear tree casts a shadow too. A trellis is twice as tall as a stake, so its shadow is twice as long.",
+    note: "The pear tree casts a shadow too, as long as a trellis casts.",
     rows: [".....", "..F..", "...T.", ".S...", "....."],
     stakes: 1,
     trellises: 1,
@@ -104,7 +104,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: "neighbors",
     name: "Neighbors",
-    note: "Biscuit sleeps next to the pear. The tomato wants none of its shade.",
+    note: "Biscuit sleeps beside the pear, but at 2 the pear's shadow points the other way.",
     rows: ["......", "....L.", ".CT...", ".M....", "......", "..o..S"],
     stakes: 2,
     trellises: 1,
