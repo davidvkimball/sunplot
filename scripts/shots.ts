@@ -16,7 +16,7 @@ mkdirSync(out, { recursive: true });
 const PLAY = 4;
 const sol = [...solve(parseLevel(LEVELS[PLAY]))!.placed];
 
-const browser = await chromium.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" });
+const browser = await chromium.launch({ executablePath: process.env.BROWSER ?? (process.platform === "win32" ? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" : "/usr/bin/chromium"), args: ["--mute-audio"] });
 for (const vp of [{ w: 390, h: 844, m: true }, { w: 1440, h: 900, m: false }]) {
   const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.m, hasTouch: vp.m, deviceScaleFactor: vp.m ? 2 : 1, reducedMotion: reduce ? "reduce" : "no-preference" });
   const page = await ctx.newPage();

@@ -30,7 +30,7 @@ pnpm build      # static site in dist/, works from any subpath or sandboxed ifra
 
 ## How it's built
 
-- Astro and plain TypeScript, no runtime dependencies. Every picture is an SVG drawn in code and every sound is synthesized with Web Audio.
+- Astro and plain TypeScript. The one runtime dependency is Motion's 2.5 KB mini animate, for the piece settling and the win. Every picture is an SVG drawn in code and every sound is synthesized with Web Audio. Borrowed pieces and their licenses are in [CREDITS.md](CREDITS.md).
 - `src/lib/sun.ts` is the whole game: shadow casting on a grid, plant needs per hour, and a solver that finds the fewest pieces.
 - `scripts/gen.ts` searched thousands of random plots for ones where every piece is needed and the minimal answers are few. The tests check each plot is unsolved at the start, solvable, and needs its full allowance.
 - `test/play.test.ts` plays every plot through the real interface in happy-dom, in order, and checks undo, keyboard play, the all-day view and saved progress.

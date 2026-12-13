@@ -11,7 +11,7 @@ const require = createRequire(join(homedir(), ".cache", "page-check", "package.j
 const { chromium } = require("playwright-core");
 const base = process.argv[2] ?? "http://localhost:4401/";
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1");
-const browser = await chromium.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" });
+const browser = await chromium.launch({ executablePath: process.env.BROWSER ?? (process.platform === "win32" ? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" : "/usr/bin/chromium"), args: ["--mute-audio"] });
 
 async function shoot(file: string, w: number, h: number, plot: number, hour: number, solved: boolean, partial = 0) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });

@@ -120,9 +120,11 @@ button:disabled { cursor: default; opacity: 0.35; }
 .board::before {
   content: ""; position: absolute; inset: -6px; z-index: -1;
   background-color: var(--exp);
-  /* Brush strokes left in the emulsion when it was painted on. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .06' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .1 0 0 0 0 .22 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23b)'/%3E%3C/svg%3E");
-  background-size: cover;
+  /* Cold-press paper grain (ambientCG Paper001, CC0) under the brush strokes left in the
+     emulsion when it was painted on. */
+  background-blend-mode: soft-light, normal;
+  background-size: 256px 256px, cover;
+  background-image: url("../assets/paper.webp"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .06' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .1 0 0 0 0 .22 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23b)'/%3E%3C/svg%3E");
   filter: url(#brush);
   transition: background-color var(--expose) var(--ease);
 }
@@ -222,7 +224,9 @@ button:disabled { cursor: default; opacity: 0.35; }
 
 /* Panel: no card, it sits on the print like the plate's caption. */
 /* Top of the panel lines up with the top of the brushed print. */
-.panel { margin-top: 44px; }
+.panel { margin-top: 44px; display: flex; flex-direction: column; }
+.panel > .hint { order: 1; }
+.panel > .win { order: 2; }
 .plate { margin: 0; font-size: var(--t-xs); font-weight: 600; color: var(--white-3); font-variant-numeric: tabular-nums; }
 h1 { font-size: var(--t-5); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; margin: 4px 0 var(--space-6); font-variation-settings: "opsz" 96; text-wrap: balance; }
 
@@ -261,10 +265,11 @@ h1 { font-size: var(--t-5); font-weight: 800; letter-spacing: -0.03em; line-heig
 .tool-name { font-weight: 600; }
 .tool-count { font-size: var(--t-3); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
 .hint { min-height: 1.4em; margin: var(--space-2) 0 0; font-size: 0.9rem; color: var(--emulsion); }
+.hint:empty { min-height: 0; }
 
-.actions { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-2); }
+.actions { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-4); }
 
-.win { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line-2); animation: develop 400ms var(--ease); }
+.win { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line-2); }
 .win-title { font-size: var(--t-4); font-weight: 800; letter-spacing: -0.02em; line-height: 1; margin: 0 0 6px; }
 .win-text { margin: 0 0 var(--space-4); color: var(--white-2); }
 @keyframes develop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -329,7 +334,8 @@ kbd { font: 700 0.8rem var(--font); border: 1px solid var(--line-2); border-radi
 }
 
 @media (max-width: 860px) {
-  .app { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
+  .app { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); max-width: calc(560px + 12px + 2 * var(--gutter)); margin: 0 auto; }
+  .sky { width: 100%; }
   .board-col { margin-top: 0; }
   .board { --size: min(calc(100vw - 2 * var(--gutter) - 12px), 560px); }
   .panel { margin-top: 0; }

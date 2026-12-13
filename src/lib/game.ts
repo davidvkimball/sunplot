@@ -4,6 +4,7 @@ import { ICONS } from "./icons.ts";
 import { parseLevel, evaluate, canPlace, heightAt, shadeMap, DIRS, LENGTH_FACTOR, HOUR_LABELS, HOURS, type Level, type Placement, type PieceKind } from "./sun.ts";
 import { Sound } from "./sound.ts";
 import { loadProgress, saveProgress } from "./progress.ts";
+import { setPiece, develop } from "./motion.ts";
 
 const ALL_DAY = 5;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -371,6 +372,7 @@ function act(i: number) {
   celebrate = evaluate(level, placed).solved;
   sound.place(kind);
   render();
+  setPiece(cellButtons()[i]);
 }
 
 function setHour(h: number) {
@@ -454,6 +456,7 @@ function showWin() {
       })();
   els.next.innerHTML = `${last ? "See all plots" : "Next plot"}${ICONS.next}`;
   els.win.hidden = false;
+  develop(els.board, els.win);
   els.win.scrollIntoView?.({ block: "nearest", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   sound.win();
   updateProgressCount();
