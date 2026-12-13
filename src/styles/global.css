@@ -278,13 +278,13 @@ dialog {
 dialog[open] { animation: develop 400ms var(--ease); }
 dialog::backdrop { background: rgba(5, 18, 38, 0.6); }
 /* First-visit help with the sun preview: a lighter backdrop, and on wide screens the
-   dialog sits over the side panel, right edges lined up, so the garden stays in view. */
+   dialog sits over the side panel, right edges lined up and clear of the board, so the garden stays in view. */
 dialog.preview::backdrop { background: rgba(5, 18, 38, 0.25); }
 @media (min-width: 1400px) {
-  dialog.preview { width: 400px; margin-right: max(24px, calc((100vw - min(64vh, 620px, calc(100vw - 2 * var(--gutter) - 420px)) - 392px) / 2)); }
+  dialog.preview { width: 360px; margin-right: max(24px, calc((100vw - min(64vh, 620px, calc(100vw - 2 * var(--gutter) - 420px)) - 392px) / 2)); }
 }
-@media (min-width: 1300px) and (min-height: 1200px) {
-  dialog.preview { width: 400px; margin-right: max(24px, calc((100vw - min(62vh, 820px, calc(100vw - 2 * var(--gutter) - 420px)) - 392px) / 2)); }
+@media (min-width: 1440px) and (min-height: 1200px) {
+  dialog.preview { width: 360px; margin-right: max(24px, calc((100vw - min(62vh, 820px, calc(100vw - 2 * var(--gutter) - 420px)) - 392px) / 2)); }
 }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-right: -12px; }
 .dialog-head .icon-btn:focus-visible { outline-offset: -4px; }
