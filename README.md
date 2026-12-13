@@ -2,6 +2,8 @@
 
 **A garden puzzle played across one summer day.** You place a few stakes and trellises in a small plot. The sun crosses the sky from 8 to 4, the shadows swing around, and every plant needs its own share of light.
 
+**Play it:** https://sunplot-game.netlify.app
+
 ![Sunplot: the all-day view of the last plot, where every hour's shadow fans out like a sundial](docs/cover.png)
 
 ## How it plays
