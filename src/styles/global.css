@@ -207,6 +207,13 @@ button:disabled { cursor: default; opacity: 0.35; }
 .hour[aria-checked="true"] { color: var(--white); }
 .hour[aria-checked="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 8px; height: 2px; background: var(--emulsion); }
 
+/* Very tall desktop windows (1440p and up): a bigger garden, centered in the window height. */
+@media (min-width: 1300px) and (min-height: 1200px) {
+  body { display: flex; flex-direction: column; justify-content: center; }
+  .board { --size: min(62vh, 820px, calc(100vw - 2 * var(--gutter) - 420px)); }
+  .sky { width: min(100%, 820px); }
+}
+
 /* Panel: no card, it sits on the print like the plate's caption. */
 /* Top of the panel lines up with the top of the brushed print. */
 .panel { margin-top: 44px; }
