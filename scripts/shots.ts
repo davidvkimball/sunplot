@@ -37,6 +37,11 @@ for (const vp of [{ w: 390, h: 844, m: true }, { w: 1440, h: 900, m: false }]) {
   await page.click(`.hour[data-h="3"]`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(out, `play-${vp.w}${sfx}.png`) });
+  await page.click("#levels-btn");
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(out, `plots-${vp.w}${sfx}.png`) });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
   for (const [c, k] of sol.slice(1)) {
     await page.click(`.tool[data-kind="${k}"]`).catch(() => {});
     await page.click(`.cell[data-i="${c}"]`);

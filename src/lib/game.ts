@@ -171,6 +171,7 @@ function render() {
     const status = result.plants.find((p) => p.cell === i);
     b.classList.toggle("plant-bad", !!status && hour !== ALL_DAY && !status.ok[hour]);
     b.classList.toggle("plant-happy", !!status && status.happy);
+    b.classList.toggle("plant-sad", !!status && !status.happy);
     let label = describeCell(i, shadedNow);
     if (status) label += status.happy ? ", happy all day" : `, unhappy at ${status.ok.flatMap((o, h) => (o ? [] : [HOUR_LABELS[h]])).join(", ")}`;
     b.setAttribute("aria-label", label);
@@ -243,7 +244,7 @@ function renderHours() {
   // The sun rides the dashed arc (a quadratic curve in a 400x90 box, drawn 90px tall).
   // East is on the right: 8 am sits at the right end, noon at the bottom, 4 pm at the left.
   const t = hour === ALL_DAY ? 0.5 : 1 - hour / 4;
-  const x = (1 - t) ** 2 * 10 + 2 * (1 - t) * t * 200 + t ** 2 * 390;
+  const x = (1 - t) ** 2 * 30 + 2 * (1 - t) * t * 200 + t ** 2 * 370;
   const y = (1 - t) ** 2 * 10 + 2 * (1 - t) * t * 150 + t ** 2 * 10;
   els.skySun.style.left = `${(x / 400) * 100}%`;
   els.skySun.style.top = `${y}px`;
@@ -517,7 +518,7 @@ const arc = sky.querySelector(".sky-arc") as Element;
 let dragging = false;
 function hourFromX(clientX: number) {
   const r = arc.getBoundingClientRect();
-  const t = (((clientX - r.left) / r.width) * 400 - 10) / 380;
+  const t = (((clientX - r.left) / r.width) * 400 - 30) / 340;
   return Math.min(4, Math.max(0, Math.round(4 * (1 - t))));
 }
 sky.addEventListener("pointerdown", (e) => {
