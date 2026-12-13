@@ -10,7 +10,7 @@
 - Every plant shows five dots, one per hour. A sunflower wants sun at every hour, a fern wants shade from 10 to 2, lettuce wants shade at noon and 2, strawberries want morning sun and a cool afternoon, a hosta wants shade all day, and Biscuit the cat needs shade for a 2 pm nap.
 - A trellis is twice as tall as a stake and casts a shadow twice as long. The shed wall and the pear tree cast shadows too.
 - Every piece you're given is needed. 14 plots, each checked by a solver.
-- Scrub the sky dial to see any hour, press **Play the day** to watch it pass, or pick **All day** to see every hour's shadow at once, like a sundial.
+- Drag the sun along its arc (or scroll over the sky, or pick an hour) to see any time of day. Press **Play the day** and every plant answers hour by hour: happy beds glow, unhappy ones flash red. Pick **All day** to see every hour's shadow at once, like a sundial.
 
 Keys: arrows move around the plot, Enter or Space places or removes, 1 and 2 pick stake or trellis, Q and E step through the day, A shows all day, P plays the day, U undoes.
 
@@ -23,7 +23,7 @@ Keys: arrows move around the plot, Enter or Space places or removes, 1 and 2 pic
 ```sh
 pnpm install
 pnpm dev        # local dev server
-pnpm test       # engine, all 14 plots, and a scripted run through the real UI
+pnpm test       # engine, all 14 plots, and a scripted run through the real UI (30 tests)
 pnpm build      # static site in dist/, works from any subpath or sandboxed iframe
 ```
 

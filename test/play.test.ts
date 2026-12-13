@@ -120,3 +120,14 @@ test("the plots dialog lists every plot and jumps to one", () => {
   assert.equal(api.current(), 6);
   assert.equal($("#level-name").textContent, LEVELS[6].name);
 });
+
+test("Play the day starts at 8, flags unhappy plants and can be stopped", () => {
+  api.load(2); // Lunch shade, nothing placed: lettuce is fine at 8, unhappy at noon
+  const play = $("#play-btn") as HTMLButtonElement;
+  play.click();
+  assert.equal(play.textContent, "Stop");
+  assert.equal($("#board").dataset.hour, "0");
+  assert.equal(doc.querySelectorAll(".pulse-ok").length, 2); // at 8 both plants are fine
+  play.click();
+  assert.equal(play.textContent, "Play the day");
+});

@@ -210,3 +210,13 @@ kbd { font: 600 0.8rem var(--sans); border: 1px solid var(--line); border-bottom
 .dot.bad::after { content: ""; position: absolute; inset: 2px; background:
   linear-gradient(45deg, transparent 42%, #fff 42% 58%, transparent 58%),
   linear-gradient(-45deg, transparent 42%, #fff 42% 58%, transparent 58%); }
+
+.sky { cursor: grab; touch-action: none; user-select: none; }
+.sky.dragging { cursor: grabbing; }
+.sky .hours { cursor: auto; }
+.sky-sun { filter: drop-shadow(0 0 6px rgba(242, 165, 65, 0.7)); }
+.pulse-ok .ring { animation: glow 0.8s ease; }
+.pulse-bad .ring { animation: flash 0.8s ease; }
+@keyframes glow { 0% { border-color: transparent; box-shadow: none; } 35% { border-color: #f2c14e; box-shadow: 0 0 14px 3px rgba(242, 193, 78, 0.8); } 100% { box-shadow: none; } }
+@keyframes flash { 0% { background: transparent; } 30% { background: rgba(184, 64, 44, 0.35); border-color: var(--bad); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .pulse-ok .ring, .pulse-bad .ring { animation: none; } }

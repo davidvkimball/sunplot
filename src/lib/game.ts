@@ -332,6 +332,24 @@ function setHour(h: number) {
   render();
 }
 
+// Play the day: each hour, every plant answers. Happy beds glow, unhappy ones flash
+// red with a low knock, so a failed plan tells you exactly when it fails.
+function pulseHour(h: number) {
+  const result = evaluate(level, placed);
+  const buttons = cellButtons();
+  let allOk = true;
+  for (const p of result.plants) {
+    const b = buttons[p.cell];
+    const ok = p.ok[h];
+    if (!ok) allOk = false;
+    b.classList.remove("pulse-ok", "pulse-bad");
+    void b.offsetWidth;
+    b.classList.add(ok ? "pulse-ok" : "pulse-bad");
+  }
+  sound.hour(h);
+  if (!allOk) sound.bump();
+}
+
 function play() {
   if (playing !== null) {
     stopPlay();
@@ -340,8 +358,9 @@ function play() {
   }
   let h = 0;
   hour = 0;
-  sound.hour(0);
   els.play.textContent = "Stop";
+  render();
+  pulseHour(0);
   playing = window.setInterval(() => {
     h++;
     if (h > 4) {
@@ -351,10 +370,9 @@ function play() {
       return;
     }
     hour = h;
-    sound.hour(h);
     render();
-  }, 850);
-  render();
+    pulseHour(h);
+  }, 900);
 }
 
 function stopPlay() {
@@ -468,6 +486,49 @@ function undo() {
   sound.pick();
   render();
 }
+
+// The sun itself is a control: drag along the arc (or scroll over the sky) to move
+// through the day. It snaps to the five hours. The hour buttons do the same by keyboard.
+const sky = document.getElementById("sky")!;
+const arc = sky.querySelector(".sky-arc") as Element;
+let dragging = false;
+function hourFromX(clientX: number) {
+  const r = arc.getBoundingClientRect();
+  const t = (((clientX - r.left) / r.width) * 400 - 10) / 380;
+  return Math.min(4, Math.max(0, Math.round(4 * (1 - t))));
+}
+sky.addEventListener("pointerdown", (e) => {
+  if ((e.target as Element).closest(".hours")) return;
+  dragging = true;
+  sky.setPointerCapture?.(e.pointerId);
+  sky.classList.add("dragging");
+  const h = hourFromX(e.clientX);
+  if (h !== hour) setHour(h);
+});
+sky.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  const h = hourFromX(e.clientX);
+  if (h !== hour) setHour(h);
+});
+const endDrag = () => {
+  dragging = false;
+  sky.classList.remove("dragging");
+};
+sky.addEventListener("pointerup", endDrag);
+sky.addEventListener("pointercancel", endDrag);
+let wheelAt = 0;
+sky.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now - wheelAt < 180) return;
+    wheelAt = now;
+    const base = hour === ALL_DAY ? 2 : hour;
+    setHour(Math.min(4, Math.max(0, base + (e.deltaY > 0 ? 1 : -1))));
+  },
+  { passive: false },
+);
 
 els.play.addEventListener("click", play);
 els.undo.addEventListener("click", undo);
