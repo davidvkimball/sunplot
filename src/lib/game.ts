@@ -306,12 +306,13 @@ function act(i: number) {
     return;
   }
   let kind = tool;
+  els.hint.textContent = "";
   if (left(kind) <= 0) {
     const other: PieceKind = kind === "stake" ? "trellis" : "stake";
     if (left(other) > 0) {
+      els.hint.textContent = `No ${kind === "stake" ? "stakes" : "trellises"} left, so that's a ${other}.`;
       kind = other;
       tool = other;
-      els.hint.textContent = `No ${tool === "stake" ? "trellises" : "stakes"} left, so that's a ${other}.`;
     } else {
       els.hint.textContent = "No pieces left. Press a placed piece to pick it up.";
       sound.bump();
@@ -320,7 +321,6 @@ function act(i: number) {
   }
   history.push(new Map(placed));
   placed.set(i, kind);
-  if (kind === tool && !els.hint.textContent?.startsWith("No ")) els.hint.textContent = "";
   sound.place(kind);
   render();
 }
@@ -483,6 +483,7 @@ function undo() {
   if (!prev) return;
   stopPlay();
   placed = prev;
+  els.hint.textContent = "";
   sound.pick();
   render();
 }
@@ -498,7 +499,13 @@ function hourFromX(clientX: number) {
   return Math.min(4, Math.max(0, Math.round(4 * (1 - t))));
 }
 sky.addEventListener("pointerdown", (e) => {
-  if ((e.target as Element).closest(".hours")) return;
+  if ((e.target as Element).closest(".hours") || e.button !== 0) return;
+  if (e.pointerType !== "mouse") {
+    // On touch, only a press on (or right by) the sun starts a drag, so swipes still scroll.
+    const r = els.skySun.getBoundingClientRect();
+    const near = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < 44;
+    if (!near) return;
+  }
   dragging = true;
   sky.setPointerCapture?.(e.pointerId);
   sky.classList.add("dragging");
@@ -520,12 +527,14 @@ let wheelAt = 0;
 sky.addEventListener(
   "wheel",
   (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const next = hour === ALL_DAY ? 2 : Math.min(4, Math.max(0, hour + (e.deltaY > 0 ? 1 : -1)));
+    if (next === hour) return; // at either end of the day, let the page scroll
     e.preventDefault();
     const now = Date.now();
     if (now - wheelAt < 180) return;
     wheelAt = now;
-    const base = hour === ALL_DAY ? 2 : hour;
-    setHour(Math.min(4, Math.max(0, base + (e.deltaY > 0 ? 1 : -1))));
+    setHour(next);
   },
   { passive: false },
 );
@@ -537,6 +546,7 @@ els.clear.addEventListener("click", () => {
   stopPlay();
   history.push(new Map(placed));
   placed = new Map();
+  els.hint.textContent = "";
   render();
 });
 els.next.addEventListener("click", () => {
@@ -548,7 +558,7 @@ els.next.addEventListener("click", () => {
 els.levelsBtn.addEventListener("click", openLevels);
 els.helpBtn.addEventListener("click", () => els.helpDialog.showModal());
 for (const d of [els.levelsDialog, els.helpDialog]) {
-  d.querySelector("[data-close]")!.addEventListener("click", () => d.close());
+  d.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => d.close()));
   d.addEventListener("click", (e) => {
     if (e.target !== d) return;
     const r = d.getBoundingClientRect();

@@ -131,3 +131,20 @@ test("Play the day starts at 8, flags unhappy plants and can be stopped", () => 
   play.click();
   assert.equal(play.textContent, "Play the day");
 });
+
+test("auto-switch hint names the piece that ran out, and Undo or Clear clears hints", () => {
+  api.load(3); // Under the pear: one stake, one trellis
+  const soil = cells().map((b, i) => [b, i] as const).filter(([b]) => b.classList.contains("cell-soil")).map(([, i]) => i);
+  (doc.querySelector('.tool[data-kind="stake"]') as unknown as HTMLButtonElement).click();
+  cells()[soil[0]].click();
+  cells()[soil[1]].click();
+  assert.equal($("#hint").textContent, "No stakes left, so that's a trellis.");
+  assert.equal(doc.querySelector('.tool[data-kind="trellis"]')!.getAttribute("aria-pressed"), "true");
+  ($("#undo-btn") as HTMLButtonElement).click();
+  assert.equal($("#hint").textContent, "");
+  cells()[soil[1]].click();
+  cells()[soil[2]].click();
+  assert.match($("#hint").textContent!, /No pieces left/);
+  ($("#clear-btn") as HTMLButtonElement).click();
+  assert.equal($("#hint").textContent, "");
+});
