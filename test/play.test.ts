@@ -35,6 +35,7 @@ const key = (k: string, target: EventTarget = doc as unknown as EventTarget) =>
 test("first visit opens How to play; Close dismisses it", () => {
   const help = $("#help-dialog");
   assert.equal(help.hasAttribute("open"), true);
+  assert.equal(help.classList.contains("preview"), true, "the sun preview runs behind the help");
   (help.querySelector("[data-close]") as HTMLButtonElement).click();
   assert.equal(help.hasAttribute("open"), false);
 });

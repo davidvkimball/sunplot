@@ -613,6 +613,39 @@ if (!progress.seenHelp) {
   progress.seenHelp = true;
   saveProgress(progress);
   els.helpDialog.showModal?.();
+  previewDay();
+}
+
+// First visit: while the help is open, the sun sweeps silently across the first plot,
+// so the moving shadows are the first thing a new player sees. Closing the help puts
+// the board back on the hour it showed before.
+function previewDay() {
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!els.helpDialog.open || reduce) return;
+  const before = hour;
+  let h = 0;
+  els.helpDialog.classList.add("preview");
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    window.clearInterval(timer);
+    els.helpDialog.classList.remove("preview");
+    if (playing === null) {
+      hour = before;
+      render();
+    }
+  };
+  const tick = () => {
+    if (!els.helpDialog.open) return stop();
+    if (playing !== null) return;
+    hour = h;
+    render();
+    h = (h + 1) % HOURS.length;
+  };
+  const timer = window.setInterval(tick, 1100);
+  tick();
+  els.helpDialog.addEventListener("close", stop, { once: true });
 }
 
 // Exposed for the scripted playthrough test.

@@ -20,6 +20,8 @@ for (const d of doc.querySelectorAll("dialog") as unknown as HTMLDialogElement[]
 }
 // @ts-expect-error a query string gives this file its own copy of the game module
 await import("../src/lib/game.ts?celebrate");
+// Close the first-visit help, which also stops its sun preview.
+(doc.getElementById("help-dialog") as unknown as HTMLDialogElement).close();
 const $ = (s: string) => doc.querySelector(s) as unknown as HTMLElement;
 const cells = () => [...doc.querySelectorAll(".cell")] as unknown as HTMLButtonElement[];
 
