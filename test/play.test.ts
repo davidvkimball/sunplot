@@ -28,7 +28,7 @@ await import("../src/lib/game.ts");
 const api = (window as unknown as { sunplot: { load(i: number): void; current(): number } }).sunplot;
 const $ = (s: string) => doc.querySelector(s) as unknown as HTMLElement;
 const cells = () => [...doc.querySelectorAll(".cell")] as unknown as HTMLButtonElement[];
-const key = (k: string, target: EventTarget = doc) =>
+const key = (k: string, target: EventTarget = doc as unknown as EventTarget) =>
   target.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true }) as unknown as Event);
 
 test("opens on plot 1 with its title, plants and tray", () => {

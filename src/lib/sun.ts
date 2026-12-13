@@ -6,14 +6,14 @@ export const HOURS = [8, 10, 12, 14, 16] as const;
 export type HourIndex = 0 | 1 | 2 | 3 | 4;
 export const HOUR_LABELS = ["8 am", "10 am", "Noon", "2 pm", "4 pm"];
 
-const DIRS: Array<[number, number]> = [
+export const DIRS: Array<[number, number]> = [
   [-1, 0],
   [-1, -1],
   [0, -1],
   [1, -1],
   [1, 0],
 ];
-const LENGTH_FACTOR = [2, 1, 1, 1, 2];
+export const LENGTH_FACTOR = [2, 1, 1, 1, 2];
 
 export type Need = "sun" | "shade" | "any";
 
@@ -90,7 +90,7 @@ export function canPlace(level: Level, i: number): boolean {
   return level.cells[i]?.t === "soil";
 }
 
-function heightAt(level: Level, placed: Placement, i: number): number {
+export function heightAt(level: Level, placed: Placement, i: number): number {
   const p = placed.get(i);
   if (p) return PIECE_HEIGHT[p];
   return FIXED_HEIGHT[level.cells[i].t] ?? 0;

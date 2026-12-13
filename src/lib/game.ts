@@ -1,6 +1,6 @@
 import { LEVELS } from "./levels.ts";
 import { GLYPHS } from "./glyphs.ts";
-import { parseLevel, evaluate, canPlace, HOUR_LABELS, HOURS, type Level, type Placement, type PieceKind } from "./sun.ts";
+import { parseLevel, evaluate, canPlace, heightAt, DIRS, LENGTH_FACTOR, HOUR_LABELS, HOURS, type Level, type Placement, type PieceKind } from "./sun.ts";
 import { Sound } from "./sound.ts";
 import { loadProgress, saveProgress } from "./progress.ts";
 
@@ -76,6 +76,12 @@ function buildBoard() {
   els.board.style.setProperty("--cols", String(level.w));
   els.board.style.setProperty("--rows", String(level.h));
   els.board.innerHTML = "";
+  const streaks = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  streaks.setAttribute("class", "streaks");
+  streaks.setAttribute("viewBox", `0 0 ${level.w} ${level.h}`);
+  streaks.setAttribute("preserveAspectRatio", "none");
+  streaks.setAttribute("aria-hidden", "true");
+  els.board.appendChild(streaks);
   for (let y = 0; y < level.h; y++) {
     const row = document.createElement("div");
     row.setAttribute("role", "row");
@@ -161,6 +167,7 @@ function render() {
     b.setAttribute("aria-label", label);
   });
   updateTabStops();
+  renderStreaks();
   renderHours();
   renderPlants(result.plants);
   renderTray();
@@ -172,6 +179,29 @@ function render() {
     solvedShown = false;
     els.win.hidden = true;
   }
+}
+
+// Soft shadow streaks from every standing thing, drawn in cell units. In the all-day
+// view each hour's streak is drawn faintly, so the plot reads like a sundial.
+function renderStreaks() {
+  const svgEl = els.board.querySelector(".streaks");
+  if (!svgEl) return;
+  const hoursToDraw = hour === ALL_DAY ? [0, 1, 2, 3, 4] : [hour];
+  let out = "";
+  for (let i = 0; i < level.cells.length; i++) {
+    const ht = heightAt(level, placed, i);
+    if (!ht) continue;
+    const cx = (i % level.w) + 0.5;
+    const cy = Math.floor(i / level.w) + 0.5;
+    for (const h of hoursToDraw) {
+      const [dx, dy] = DIRS[h];
+      const len = ht * LENGTH_FACTOR[h];
+      const ex = Math.min(level.w - 0.3, Math.max(0.3, cx + dx * len));
+      const ey = Math.min(level.h - 0.3, Math.max(0.3, cy + dy * len));
+      out += `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" class="streak${hour === ALL_DAY ? " faint" : ""}"/>`;
+    }
+  }
+  svgEl.innerHTML = out;
 }
 
 function renderHours() {

@@ -10,7 +10,7 @@
   --path: #ece3cf;
   --sun: #f2a541;
   --sun-ink: #8a4f06;
-  --shade: rgba(52, 66, 128, 0.5);
+  --shade: rgba(46, 58, 120, 0.32);
   --good: #2f7a46;
   --bad: #b8402c;
   --focus: #1f5fbf;
@@ -90,19 +90,19 @@ button:disabled { cursor: default; opacity: 0.45; }
 }
 .cell-path { background: repeating-linear-gradient(45deg, var(--path) 0 6px, #e3d8c0 6px 12px); }
 .cell-soil:hover:not(.has-piece) { background-color: #e6d3ae; }
-.cell:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 2; }
-.glyph { position: absolute; inset: 9%; display: grid; place-items: center; z-index: 1; }
+.cell:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 6; }
+.glyph { position: absolute; inset: 9%; display: grid; place-items: center; z-index: 3; }
 .glyph svg { width: 100%; height: 100%; display: block; }
 .cell-wall .glyph, .cell-tree .glyph { inset: 2%; }
 .shade-layer {
   position: absolute; inset: 0; background: var(--shade); opacity: 0;
-  transition: opacity 0.35s ease; z-index: 2; pointer-events: none; mix-blend-mode: multiply;
+  transition: opacity 0.35s ease; z-index: 1; pointer-events: none; mix-blend-mode: multiply;
 }
 .shade-layer[data-count]:not([data-count=""])::after {
   content: attr(data-count); position: absolute; right: 4px; bottom: 2px;
   font: 700 0.72rem var(--sans); color: #fff; mix-blend-mode: normal;
 }
-.ring { position: absolute; inset: 3px; border-radius: 8px; z-index: 3; pointer-events: none; border: 3px solid transparent; transition: border-color 0.2s; }
+.ring { position: absolute; inset: 3px; border-radius: 8px; z-index: 4; pointer-events: none; border: 3px solid transparent; transition: border-color 0.2s; }
 .plant-bad .ring { border-color: var(--bad); border-style: dashed; }
 .plant-happy .ring { border-color: rgba(47, 122, 70, 0.7); }
 @media (prefers-reduced-motion: reduce) { .shade-layer, .ring, .sky-sun { transition: none !important; } }
@@ -190,9 +190,12 @@ kbd { font: 600 0.8rem var(--sans); border: 1px solid var(--line); border-bottom
 }
 
 /* Light changes through the day: warm and low at 8 and 4, clear at noon. */
-.board { position: relative; }
+.board { position: relative; isolation: isolate; }
+.streaks { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); z-index: 2; pointer-events: none; overflow: visible; }
+.streak { stroke: rgba(36, 44, 96, 0.42); stroke-width: 0.5; stroke-linecap: round; vector-effect: none; transition: opacity 0.3s; }
+.streak.faint { stroke: rgba(36, 44, 96, 0.16); stroke-width: 0.34; }
 .board::after {
-  content: ""; position: absolute; inset: 0; border-radius: 7px; pointer-events: none; z-index: 4;
+  content: ""; position: absolute; inset: 0; border-radius: 7px; pointer-events: none; z-index: 5;
   transition: background 0.45s ease; mix-blend-mode: soft-light;
 }
 .board[data-hour="0"]::after { background: linear-gradient(270deg, rgba(255, 170, 80, 0.55), rgba(255, 170, 80, 0.1)); }
