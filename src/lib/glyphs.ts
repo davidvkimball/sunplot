@@ -1,28 +1,38 @@
-// Small hand-drawn style SVG glyphs, 40x40, drawn in code (no image assets).
-const svg = (body: string) => `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">${body}</svg>`;
+// Board art: every plant and piece is a white silhouette, the way a pressed specimen
+// prints on a cyanotype. Thin parts are drawn at lower opacity so overlaps read whiter,
+// like thicker leaves blocking more light. 40x40 boxes, currentColor, drawn in code.
+const svg = (body: string) => `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" fill="currentColor">${body}</svg>`;
 
-const petals = (n: number, r: number, rx: number, ry: number, fill: string) =>
-  Array.from({ length: n }, (_, i) => `<ellipse cx="20" cy="${20 - r}" rx="${rx}" ry="${ry}" fill="${fill}" transform="rotate(${(360 / n) * i} 20 20)"/>`).join("");
+const ring = (n: number, r: number, rx: number, ry: number, op: number, off = 0) =>
+  Array.from({ length: n }, (_, i) => `<ellipse cx="20" cy="${20 - r}" rx="${rx}" ry="${ry}" fill-opacity="${op}" transform="rotate(${(360 / n) * i + off} 20 20)"/>`).join("");
+
+// One fern frond: a rachis with paired leaflets that shrink toward the tip.
+const frond = (angle: number) =>
+  `<g transform="rotate(${angle} 20 21)"><path d="M20 21 V4" stroke="currentColor" stroke-width="1.2" fill="none"/>` +
+  Array.from({ length: 6 }, (_, k) => {
+    const y = 18 - k * 2.4;
+    const s = 3.6 - k * 0.5;
+    return `<ellipse cx="${20 - s * 0.8}" cy="${y}" rx="${s}" ry="1.1" fill-opacity=".8" transform="rotate(-28 ${20 - s * 0.8} ${y})"/><ellipse cx="${20 + s * 0.8}" cy="${y}" rx="${s}" ry="1.1" fill-opacity=".8" transform="rotate(28 ${20 + s * 0.8} ${y})"/>`;
+  }).join("") +
+  `</g>`;
 
 export const GLYPHS: Record<string, string> = {
-  S: svg(`${petals(12, 9, 3.2, 6, "#f2b632")}<circle cx="20" cy="20" r="7" fill="#6b4226" stroke="#4d2e19" stroke-width="1"/>`),
-  F: svg(
-    `<g stroke="#2f7a46" stroke-width="2.2" stroke-linecap="round" fill="none">` +
-      [-55, -20, 20, 55, 180].map((a) => `<path d="M20 22 q 3 -9 0 -16" transform="rotate(${a} 20 22)"/>`).join("") +
-      `</g><g fill="#3f9a5a">` +
-      [-55, -20, 20, 55].map((a) => `<path d="M20 8 l3 4 l-3 -1 l-3 1 z M20 13 l3 4 l-3 -1 l-3 1 z" transform="rotate(${a} 20 22)"/>`).join("") +
-      `</g>`,
-  ),
-  L: svg(`${petals(7, 6, 6, 8, "#9ccf5d")}${petals(5, 3, 4.5, 6, "#bfe27f")}<circle cx="20" cy="20" r="3.5" fill="#e3f2b5"/>`),
-  M: svg(`<circle cx="20" cy="22" r="11" fill="#d8452f"/><circle cx="16" cy="18" r="3" fill="#ec7a5f" opacity=".7"/><path d="M20 11 l3 -4 l1 5 l5 -1 l-4 4 l-5 -1 l-5 1 l-4 -4 l5 1 l1 -5 z" fill="#3c8a3e"/>`),
-  B: svg(`<path d="M20 33 C 9 26 9 14 14 12 C 17 11 19 13 20 14 C 21 13 23 11 26 12 C 31 14 31 26 20 33 z" fill="#d93a4a"/><g fill="#f7d77a">${[[16, 18], [24, 18], [20, 22], [17, 26], [23, 26], [20, 29]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9"/>`).join("")}</g><path d="M14 12 l6 -5 l6 5 l-6 -1 z" fill="#3c8a3e"/>`),
-  H: svg(`${petals(6, 8, 5, 9, "#4f8f86")}${petals(6, 6, 2.2, 7, "#7fb8ad")}<circle cx="20" cy="20" r="3" fill="#2f5f58"/>`),
-  C: svg(`<ellipse cx="21" cy="24" rx="12" ry="8" fill="#e8913f"/><circle cx="11" cy="19" r="6" fill="#e8913f"/><path d="M6.5 15 l1 -5 l3.5 4 z M12.5 13.5 l3 -4 l1 5 z" fill="#e8913f"/><path d="M8.5 19 q1.2 1 2.4 0 M12.5 19 q1.2 1 2.4 0" stroke="#5b3416" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M32 26 q 5 -2 2 -8" stroke="#e8913f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 20 q3 3 0 7 M24 19 q3 3 0 8" stroke="#c46f25" stroke-width="1.3" fill="none"/>`),
-  stake: svg(`<circle cx="20" cy="20" r="9" fill="#a8743f" stroke="#6e4823" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="#6e4823"/>`),
-  trellis: svg(`<rect x="7" y="7" width="26" height="26" rx="2" fill="none" stroke="#6e4823" stroke-width="2.6"/><path d="M7 16 H33 M7 24 H33 M16 7 V33 M24 7 V33" stroke="#a8743f" stroke-width="2"/>`),
-  wall: svg(`<rect x="3" y="6" width="34" height="28" rx="2" fill="#8d8a84"/><path d="M3 15 H37 M3 24 H37 M14 6 V15 M26 15 V24 M14 24 V34" stroke="#6c6964" stroke-width="1.6"/>`),
-  tree: svg(`<circle cx="20" cy="20" r="15" fill="#3d6b3a"/><circle cx="15" cy="15" r="7" fill="#4f8248"/><circle cx="25" cy="23" r="5" fill="#355f33"/><circle cx="24" cy="13" r="2" fill="#d8c25a"/><circle cx="13" cy="25" r="2" fill="#d8c25a"/>`),
-  rock: svg(`<path d="M8 27 C 6 18 13 10 21 11 C 30 12 34 19 32 26 C 30 31 12 32 8 27 z" fill="#a9a49a"/><path d="M14 16 q5 -3 10 -1" stroke="#cfcac0" stroke-width="2" fill="none" stroke-linecap="round"/>`),
-  sun: svg(`<circle cx="20" cy="20" r="8" fill="#f2a541"/>${Array.from({ length: 8 }, (_, i) => `<path d="M20 4 v5" stroke="#f2a541" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i * 45} 20 20)"/>`).join("")}`),
-  shade: svg(`<circle cx="20" cy="20" r="9" fill="#4a5a8c"/><path d="M20 11 a9 9 0 0 1 0 18 z" fill="#7d8bb8"/>`),
+  // Sunflower: a ring of petals around a dark seed head (the head blocks no light in a print, so it stays blue).
+  S: svg(`${ring(14, 10, 2.6, 6.2, 0.75)}<circle cx="20" cy="20" r="7.4" fill-opacity=".35"/><circle cx="20" cy="20" r="7.4" fill="none" stroke="currentColor" stroke-width="1.4"/>`),
+  F: svg([-62, -24, 14, 52].map(frond).join("") + `<circle cx="20" cy="21" r="1.6"/>`),
+  L: svg(`${ring(8, 7, 6, 8.5, 0.45)}${ring(6, 3.5, 4.2, 6, 0.55, 30)}<circle cx="20" cy="20" r="3"/>`),
+  M: svg(`<circle cx="20" cy="23" r="10.5" fill-opacity=".85"/><path d="M20 12.5 l2.4 -5 l0.6 5.2 l5 -1.6 l-3.6 4.2 l-4.4 -1 l-4.4 1 l-3.6 -4.2 l5 1.6 l0.6 -5.2 z" fill-opacity=".95"/><circle cx="16" cy="20" r="2.6" fill-opacity=".25" fill="#0c2a52"/>`),
+  B: svg(`<path d="M20 34 C 9 27 9 15 14 12.5 C 17 11 19 13 20 14 C 21 13 23 11 26 12.5 C 31 15 31 27 20 34 z" fill-opacity=".85"/>${[[16, 18], [24, 18], [20, 22], [17, 26], [23, 26], [20, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9" fill="#0c2a52" fill-opacity=".55"/>`).join("")}<path d="M13 12.5 l7 -6 l7 6 l-7 -1.4 z"/>`),
+  H: svg(`${ring(6, 8.5, 5, 9.5, 0.5)}${ring(6, 8.5, 0.6, 8.5, 0.9)}<circle cx="20" cy="20" r="2.6"/>`),
+  // Biscuit the cat, curled asleep, seen from above.
+  C: svg(`<path d="M8 22 C 8 14 16 10 23 11 C 31 12 35 18 33 25 C 31 31 22 33 15 31 C 10 30 8 26 8 22 z" fill-opacity=".85"/><path d="M9 16 l-1.5 -5 l4.5 3 z M15 12.5 l1 -5 l3 4.5 z" fill-opacity=".9"/><path d="M31 27 C 36 26 37 20 33 17" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-opacity=".9"/><path d="M11 19 q1.2 1 2.4 0 M15 18 q1.2 1 2.4 0" stroke="#0c2a52" stroke-opacity=".6" stroke-width="1" fill="none" stroke-linecap="round"/>`),
+  stake: svg(`<circle cx="20" cy="20" r="8.5" fill-opacity=".9"/><circle cx="20" cy="20" r="2.6" fill="#0c2a52" fill-opacity=".5"/>`),
+  trellis: svg(`<g stroke="currentColor" fill="none" stroke-linecap="round"><rect x="7.5" y="7.5" width="25" height="25" rx="1" stroke-width="2.6"/><path d="M7.5 7.5 L32.5 32.5 M32.5 7.5 L7.5 32.5 M20 7.5 V32.5 M7.5 20 H32.5" stroke-width="1.6" stroke-opacity=".8"/></g>`),
+  wall: svg(`<rect x="3" y="6" width="34" height="28" rx="1" fill-opacity=".85"/><path d="M3 15 H37 M3 24 H37 M14 6 V15 M26 15 V24 M14 24 V34" stroke="#0c2a52" stroke-opacity=".45" stroke-width="1.4"/>`),
+  // Pear tree: a canopy of overlapping leaves; overlaps print whiter.
+  // Pear tree: one pear on its twig, two leaves. Big enough to fill the cell, as a tree should.
+  tree: svg(`<path d="M20 12 C 16 12 15.5 16 15.5 19 C 15.5 21.5 11 23.5 11 28.5 C 11 33.5 15 36 20 36 C 25 36 29 33.5 29 28.5 C 29 23.5 24.5 21.5 24.5 19 C 24.5 16 24 12 20 12 z" fill-opacity=".85"/><path d="M20 12.5 C 20.5 9 21.5 6.5 23.5 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 8 C 26 3 33 3 36 6 C 32 10 26 11 22 8 z" fill-opacity=".6"/><path d="M21 9 C 17 4 10 4 6 7.5 C 10 11.5 17 12 21 9 z" fill-opacity=".45"/><path d="M22.5 8 L 34 5.6 M20.6 9 L 8 7.4" stroke="#0c2a52" stroke-opacity=".35" stroke-width=".8"/>`),
+  rock: svg(`<path d="M8 27 C 6 18 13 10 21 11 C 30 12 34 19 32 26 C 30 31 12 32 8 27 z" fill-opacity=".6"/><path d="M14 16 q5 -3 10 -1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  // The sun on the dial: a plain white disc with a soft halo.
+  sun: svg(`<circle cx="20" cy="20" r="15" fill-opacity=".14"/><circle cx="20" cy="20" r="9"/>`),
 };

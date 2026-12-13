@@ -1,5 +1,6 @@
 import { LEVELS } from "./levels.ts";
 import { GLYPHS } from "./glyphs.ts";
+import { ICONS } from "./icons.ts";
 import { parseLevel, evaluate, canPlace, heightAt, DIRS, LENGTH_FACTOR, HOUR_LABELS, HOURS, type Level, type Placement, type PieceKind } from "./sun.ts";
 import { Sound } from "./sound.ts";
 import { loadProgress, saveProgress } from "./progress.ts";
@@ -67,7 +68,7 @@ function loadLevel(i: number) {
   cursor = level.cells.findIndex((c) => c.t === "soil");
   progress.current = i;
   saveProgress(progress);
-  els.levelNum.textContent = `Plot ${i + 1} of ${LEVELS.length}`;
+  els.levelNum.textContent = `${i + 1} / ${LEVELS.length}`;
   els.levelName.textContent = level.def.name;
   els.levelNote.textContent = level.def.note;
   els.win.hidden = true;
@@ -266,8 +267,9 @@ function renderPlants(plants: ReturnType<typeof evaluate>["plants"]) {
       })
       .join("");
     const unmet = p.ok.flatMap((o, h) => (o ? [] : [HOUR_LABELS[h]]));
+    li.title = p.species.blurb;
     li.innerHTML = `<span class="plant-glyph">${GLYPHS[p.species.key]}</span>
-      <span class="plant-text"><span class="plant-name">${p.species.name}</span><span class="plant-need">${p.species.blurb}</span></span>
+      <span class="plant-name">${p.species.name}</span>
       <span class="dots" role="img" aria-label="${p.happy ? "Happy all day" : `Not yet: ${unmet.join(", ")}`}">${dots}</span>`;
     els.plants.appendChild(li);
   }
@@ -283,7 +285,8 @@ function renderTray() {
       b.type = "button";
       b.className = "tool";
       b.dataset.kind = kind;
-      b.innerHTML = `<span class="tool-glyph">${GLYPHS[kind]}</span><span class="tool-name">${kind === "stake" ? "Stake" : "Trellis"}<small>${kind === "stake" ? "1 tall, key 1" : "2 tall, key 2"}</small></span><span class="tool-count"></span>`;
+      b.title = kind === "stake" ? "Stake: 1 tall (key 1)" : "Trellis: 2 tall (key 2)";
+      b.innerHTML = `<span class="tool-glyph">${GLYPHS[kind]}</span><span class="tool-name">${kind === "stake" ? "Stake" : "Trellis"}</span><span class="tool-count"></span>`;
       b.addEventListener("click", () => {
         tool = kind;
         render();
@@ -294,7 +297,8 @@ function renderTray() {
   for (const b of els.tray.querySelectorAll<HTMLButtonElement>(".tool")) {
     const kind = b.dataset.kind as PieceKind;
     b.setAttribute("aria-pressed", String(tool === kind));
-    b.querySelector(".tool-count")!.textContent = `${left(kind)} left`;
+    b.querySelector(".tool-count")!.textContent = String(left(kind));
+    b.setAttribute("aria-label", `${kind === "stake" ? "Stake" : "Trellis"}, ${left(kind)} left`);
   }
 }
 
@@ -368,7 +372,7 @@ function play() {
   }
   let h = 0;
   hour = 0;
-  els.play.textContent = "Stop";
+  setPlayLabel(true);
   // Set the timer before the first render, so render() knows the day is playing
   // and holds the win card until the last hour.
   playing = window.setInterval(() => {
@@ -390,7 +394,12 @@ function play() {
 function stopPlay() {
   if (playing !== null) window.clearInterval(playing);
   playing = null;
-  els.play.textContent = "Play the day";
+  setPlayLabel(false);
+}
+
+// The label is the button's only text, so textContent stays "Play the day" or "Stop".
+function setPlayLabel(stop: boolean) {
+  els.play.innerHTML = `${stop ? ICONS.stop : ICONS.play}${stop ? "Stop" : "Play the day"}`;
 }
 
 function showWin() {
@@ -407,9 +416,9 @@ function showWin() {
       : "That's the last plot. Some earlier plots are still waiting."
     : (() => {
         const toGo = LEVELS.length - progress.solved.length;
-        return `Every plant has its light from 8 to 4. ${toGo === 0 ? "Every plot is grown." : toGo === 1 ? "1 plot to go." : `${toGo} plots to go.`}`;
+        return toGo === 0 ? "Every plot is grown." : toGo === 1 ? "1 plot to go." : `${toGo} plots to go.`;
       })();
-  els.next.textContent = last ? "See all plots" : "Next plot";
+  els.next.innerHTML = `${last ? "See all plots" : "Next plot"}${ICONS.next}`;
   els.win.hidden = false;
   els.win.scrollIntoView?.({ block: "nearest", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   sound.win();
@@ -580,7 +589,8 @@ for (const d of [els.levelsDialog, els.helpDialog]) {
   });
 }
 const syncSound = () => {
-  els.soundBtn.textContent = sound.enabled ? "Sound on" : "Sound off";
+  els.soundBtn.innerHTML = sound.enabled ? ICONS.soundOn : ICONS.soundOff;
+  els.soundBtn.setAttribute("aria-label", sound.enabled ? "Sound on" : "Sound off");
   els.soundBtn.setAttribute("aria-pressed", String(sound.enabled));
 };
 els.soundBtn.addEventListener("click", () => {
@@ -589,6 +599,12 @@ els.soundBtn.addEventListener("click", () => {
   saveProgress(progress);
   syncSound();
 });
+for (const slot of document.querySelectorAll<HTMLElement>("[data-icon]")) {
+  slot.outerHTML = ICONS[slot.dataset.icon as keyof typeof ICONS] ?? "";
+}
+const pieces = document.querySelector(".rule-pieces");
+if (pieces) pieces.innerHTML = GLYPHS.stake + GLYPHS.trellis;
+setPlayLabel(false);
 syncSound();
 updateProgressCount();
 loadLevel(levelIndex);

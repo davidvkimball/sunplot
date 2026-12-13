@@ -7,64 +7,71 @@ const description = "Place stakes and trellises in a small garden. The sun cross
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f2ead6" />
+    <meta name="theme-color" content="#0a2244" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline>
+      @font-face {
+        font-family: "Bricolage Grotesque";
+        src: url("./fonts/bricolage.woff2") format("woff2");
+        font-weight: 200 800;
+        font-stretch: 75% 100%;
+        font-display: swap;
+      }
+    </style>
     <meta property="og:title" content="Sunplot" />
     <meta property="og:description" content={description} />
     <meta property="og:image" content="/social.png" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <filter id="brush" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="3" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
     <div class="app">
       <header class="top">
-        <div class="brand">
-          <span class="brand-sun" aria-hidden="true"></span>
-          <span class="brand-name">Sunplot</span>
-        </div>
+        <p class="brand"><span class="brand-sun" aria-hidden="true"></span>Sunplot</p>
         <div class="top-actions">
-          <button class="ghost" id="levels-btn" type="button" aria-haspopup="dialog">Plots <span id="progress-count"></span></button>
-          <button class="ghost" id="help-btn" type="button" aria-haspopup="dialog">How to play</button>
-          <button class="ghost" id="sound-btn" type="button" aria-pressed="true">Sound on</button>
+          <button class="chip" id="levels-btn" type="button" aria-haspopup="dialog" aria-label="Plots"><span data-icon="plots"></span><span id="progress-count"></span></button>
+          <button class="icon-btn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="How to play"><span data-icon="help"></span></button>
+          <button class="icon-btn" id="sound-btn" type="button" aria-pressed="true" aria-label="Sound"><span data-icon="soundOn"></span></button>
         </div>
       </header>
 
       <main class="layout">
         <section class="board-col" aria-label="Garden">
-          <div class="compass" aria-hidden="true"><span>N</span></div>
           <div class="board-wrap">
-            <span class="side side-w" aria-hidden="true">W</span>
+            <span class="side side-n" aria-hidden="true">N</span>
             <div id="board" class="board" role="grid" aria-label="Garden plot"></div>
-            <span class="side side-e" aria-hidden="true">E</span>
           </div>
           <div class="sky" id="sky">
             <svg class="sky-arc" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M10 10 Q 200 150 390 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 6" />
+              <path d="M10 10 Q 200 150 390 10" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
             </svg>
             <div class="sky-sun" id="sky-sun" aria-hidden="true"></div>
             <div class="hours" id="hours" role="radiogroup" aria-label="Time of day"></div>
-            <p class="sky-label">South. The day runs right to left, 8 am to 4 pm. Drag the sun, or pick an hour.</p>
           </div>
         </section>
 
         <aside class="panel" aria-label="Plot details">
-          <p class="eyebrow" id="level-num"></p>
+          <p class="plate" id="level-num"></p>
           <h1 id="level-name"></h1>
-          <p class="note" id="level-note"></p>
 
-          <h2 class="small-head">Plants</h2>
-          <ul class="plants" id="plants"></ul>
+          <ul class="plants" id="plants" aria-label="Plants"></ul>
 
-          <h2 class="small-head">Your pieces</h2>
           <div class="tray" id="tray" role="group" aria-label="Piece to place"></div>
           <p class="hint" id="hint" aria-live="polite"></p>
 
           <div class="actions">
             <button class="primary" id="play-btn" type="button">Play the day</button>
-            <button class="ghost" id="undo-btn" type="button">Undo</button>
-            <button class="ghost" id="clear-btn" type="button">Clear</button>
+            <button class="icon-btn" id="undo-btn" type="button" aria-label="Undo"><span data-icon="undo"></span></button>
+            <button class="icon-btn" id="clear-btn" type="button" aria-label="Clear the plot"><span data-icon="clear"></span></button>
           </div>
 
           <div class="win" id="win" role="status" hidden>
@@ -79,7 +86,7 @@ const description = "Place stakes and trellises in a small garden. The sun cross
     <dialog id="levels-dialog" aria-labelledby="levels-title">
       <div class="dialog-head">
         <h2 id="levels-title">Plots</h2>
-        <button class="ghost" type="button" data-close>Close</button>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><span data-icon="close"></span></button>
       </div>
       <ol class="level-grid" id="level-grid"></ol>
     </dialog>
@@ -87,22 +94,24 @@ const description = "Place stakes and trellises in a small garden. The sun cross
     <dialog id="help-dialog" aria-labelledby="help-title">
       <div class="dialog-head">
         <h2 id="help-title">How to play</h2>
-        <button class="ghost" type="button" data-close>Close</button>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><span data-icon="close"></span></button>
       </div>
-      <div class="help">
-        <p>Each plot is one summer day, seen from above with north at the top. The sun crosses the southern sky from east to west, so shadows fall west at 8, north at noon and east at 4.</p>
-        <p>Every plant has five dots, one per hour: sun or shade. Place your stakes and trellises so every dot turns green. A trellis casts twice as far as a stake, and you need every piece you're given.</p>
-                <details class="keys-box">
+      <ul class="rules">
+        <li><span class="rule-mark"><span class="dot need-sun ok"></span></span>The sun crosses the south, 8 am to 4 pm. Shadows swing with it.</li>
+        <li><span class="rule-mark"><span class="dot need-sun ok"></span><span class="dot need-shade ok"></span></span>Each plant shows its five hours: sun or shade.</li>
+        <li><span class="rule-mark rule-pieces"></span>A trellis casts twice as far as a stake. Use every piece.</li>
+      </ul>
+      <p class="plot-note"><strong>This plot.</strong> <span id="level-note"></span></p>
+      <details class="keys-box">
         <summary>Keys</summary>
         <ul class="keys">
           <li><kbd>Arrows</kbd> move, <kbd>Enter</kbd> places or removes</li>
           <li><kbd>1</kbd> stake, <kbd>2</kbd> trellis, <kbd>U</kbd> undo</li>
           <li><kbd>Q</kbd> <kbd>E</kbd> earlier and later, <kbd>A</kbd> all day, <kbd>P</kbd> play the day</li>
         </ul>
-        </details>
-        <button class="primary start" type="button" data-close>Start planting</button>
-        <p class="credit">Made by David V. Kimball with Claude Code. Every picture and sound is drawn or synthesized in code.</p>
-      </div>
+      </details>
+      <button class="primary start" type="button" data-close>Start planting</button>
+      <p class="credit">Made by David V. Kimball with Claude Code. Every picture and sound is drawn or synthesized in code.</p>
     </dialog>
 
     <script src="../lib/game.ts"></script>
