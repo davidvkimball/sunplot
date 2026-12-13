@@ -1,0 +1,23 @@
+{
+  "name": "sunplot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sunplot: a garden puzzle played across one day. You place stakes and trellises; the sun moves and their shadows do the gardening.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2"
+  }
+}
