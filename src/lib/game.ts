@@ -1,7 +1,7 @@
 import { LEVELS } from "./levels.ts";
 import { GLYPHS } from "./glyphs.ts";
 import { ICONS } from "./icons.ts";
-import { parseLevel, evaluate, canPlace, heightAt, DIRS, LENGTH_FACTOR, HOUR_LABELS, HOURS, type Level, type Placement, type PieceKind } from "./sun.ts";
+import { parseLevel, evaluate, canPlace, heightAt, shadeMap, DIRS, LENGTH_FACTOR, HOUR_LABELS, HOURS, type Level, type Placement, type PieceKind } from "./sun.ts";
 import { Sound } from "./sound.ts";
 import { loadProgress, saveProgress } from "./progress.ts";
 
@@ -48,6 +48,10 @@ let playing: number | null = null;
 let solvedShown = false;
 // A fresh solve plays the day once so the player watches it work, then the win card shows.
 let celebrate = false;
+// The empty bed under the mouse (or the keyboard cursor): show the shadow the selected
+// piece would cast there before you place it.
+let previewCell: number | null = null;
+let previewMap: Placement | null = null;
 const instantWin = !!(window as unknown as { sunplotInstantWin?: boolean }).sunplotInstantWin;
 
 function left(kind: PieceKind) {
@@ -57,6 +61,7 @@ function left(kind: PieceKind) {
 
 function loadLevel(i: number) {
   stopPlay();
+  previewCell = null;
   levelIndex = i;
   level = parseLevel(LEVELS[i]);
   placed = new Map();
@@ -108,6 +113,16 @@ function buildBoard() {
         cursor = i;
         updateTabStops();
       });
+      b.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse" || previewCell === i) return;
+        previewCell = i;
+        render();
+      });
+      b.addEventListener("pointerleave", () => {
+        if (previewCell !== i) return;
+        previewCell = null;
+        render();
+      });
       row.appendChild(b);
     }
     els.board.appendChild(row);
@@ -148,6 +163,9 @@ function SPECIES_NAME(key: string) {
 function render() {
   const result = evaluate(level, placed);
   const buttons = cellButtons();
+  const pc = previewCell;
+  previewMap = pc !== null && playing === null && !placed.has(pc) && canPlace(level, pc) && left(tool) > 0 ? new Map(placed).set(pc, tool) : null;
+  const pv = previewMap ? shadeMap(level, previewMap) : null;
   buttons.forEach((b, i) => {
     const c = level.cells[i];
     const piece = placed.get(i);
@@ -168,6 +186,8 @@ function render() {
       b.querySelector(".count")!.textContent = "";
       shadedNow = result.shade[hour][i];
     }
+    const would = !!pv && (hour === ALL_DAY ? pv.some((s, h) => s[i] && !result.shade[h][i]) : pv[hour][i] && !result.shade[hour][i]);
+    b.classList.toggle("would-shade", would);
     const status = result.plants.find((p) => p.cell === i);
     b.classList.toggle("plant-bad", !!status && hour !== ALL_DAY && !status.ok[hour]);
     b.classList.toggle("plant-happy", !!status && status.happy);
@@ -216,6 +236,19 @@ function renderStreaks() {
       const ex = Math.min(level.w - 0.3, Math.max(0.3, cx + dx * len));
       const ey = Math.min(level.h - 0.3, Math.max(0.3, cy + dy * len));
       out += `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" class="streak${hour === ALL_DAY ? " faint" : ""}"/>`;
+    }
+  }
+  if (previewMap && previewCell !== null) {
+    const i = previewCell;
+    const ht = heightAt(level, previewMap, i);
+    const cx = (i % level.w) + 0.5;
+    const cy = Math.floor(i / level.w) + 0.5;
+    for (const h of hoursToDraw) {
+      const [dx, dy] = DIRS[h];
+      const len = ht * LENGTH_FACTOR[h];
+      const ex = Math.min(level.w - 0.3, Math.max(0.3, cx + dx * len));
+      const ey = Math.min(level.h - 0.3, Math.max(0.3, cy + dy * len));
+      out += `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" class="streak preview"/>`;
     }
   }
   svgEl.innerHTML = out;
@@ -454,7 +487,8 @@ function moveCursor(dx: number, dy: number) {
   const x = Math.min(level.w - 1, Math.max(0, (cursor % level.w) + dx));
   const y = Math.min(level.h - 1, Math.max(0, Math.floor(cursor / level.w) + dy));
   cursor = y * level.w + x;
-  updateTabStops();
+  previewCell = cursor;
+  render();
   cellButtons()[cursor].focus();
 }
 

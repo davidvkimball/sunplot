@@ -319,6 +319,15 @@ kbd { font: 700 0.8rem var(--font); border: 1px solid var(--line-2); border-radi
 .level-s { display: none; }
 .level-btn.done .level-t::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--white); vertical-align: middle; }
 
+/* Preview: the shadow the selected piece would cast on the bed under the pointer.
+   Dashed ghost streaks, and the beds it would newly shade get a hatched half-exposure. */
+.streak.preview { stroke: rgba(238, 245, 250, 0.42); stroke-dasharray: 0.12 0.1; }
+.would-shade .shade-layer { opacity: 0.45 !important; }
+.would-shade::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(238, 245, 250, 0.14) 0 3px, transparent 3px 8px);
+}
+
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
   .board-col { margin-top: 0; }

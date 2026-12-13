@@ -150,3 +150,17 @@ test("auto-switch hint names the piece that ran out, and Undo or Clear clears hi
   ($("#clear-btn") as HTMLButtonElement).click();
   assert.equal($("#hint").textContent, "");
 });
+
+test("hovering an empty bed previews the shadow the selected piece would cast", () => {
+  api.load(0); // Nap at two: a stake at bed 8 shades the cat (bed 5) at 2 pm
+  ($('.hour[data-h="3"]') as HTMLButtonElement).click();
+  const enter = (i: number) => cells()[i].dispatchEvent(new window.PointerEvent("pointerenter", { pointerType: "mouse" }) as unknown as Event);
+  const leave = (i: number) => cells()[i].dispatchEvent(new window.PointerEvent("pointerleave", { pointerType: "mouse" }) as unknown as Event);
+  enter(8);
+  assert.equal(cells()[5].classList.contains("would-shade"), true, "the cat's bed would be shaded");
+  assert.ok(doc.querySelector(".streak.preview"), "a ghost streak is drawn");
+  assert.equal(cells()[8].classList.contains("has-piece"), false, "nothing is placed by hovering");
+  leave(8);
+  assert.equal(cells()[5].classList.contains("would-shade"), false);
+  assert.equal(doc.querySelector(".streak.preview"), null);
+});
