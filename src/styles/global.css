@@ -131,11 +131,14 @@ h1 { font-family: var(--serif); font-size: 1.85rem; margin: 2px 0 6px; line-heig
 .plant-text { display: flex; flex-direction: column; min-width: 0; }
 .plant-name { font-weight: 650; font-size: 0.95rem; }
 .plant-need { font-size: 0.8rem; color: var(--ink-2); }
-.dots { display: flex; gap: 4px; }
-.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); background: transparent; position: relative; }
-.dot.need-sun { background: #f6c66e; }
-.dot.need-shade { background: #6e7cae; }
-.dot.need-any { background: transparent; border-style: dotted; }
+.dots { display: flex; gap: 5px; }
+.plant-head { background: transparent; padding: 0 8px; min-height: 0; }
+.dot-label { width: 18px; text-align: center; font-size: 0.68rem; font-weight: 700; color: var(--ink-2); }
+.dot-label.now { color: var(--ink); text-decoration: underline; }
+.dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: transparent; position: relative; }
+.dot.need-sun { background: radial-gradient(circle, #f2a541 0 38%, #fbe2a8 40%); }
+.dot.need-shade { background: #3f4c86; }
+.dot.need-any { background: transparent; border-style: dotted; opacity: 0.55; }
 .dot.need-sun.ok, .dot.need-shade.ok { border-color: var(--good); }
 .dot.bad { border-color: var(--bad); box-shadow: 0 0 0 1.5px var(--bad); }
 .dot.now { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -222,4 +225,14 @@ kbd { font: 600 0.8rem var(--sans); border: 1px solid var(--line); border-bottom
 @keyframes flash { 0% { background: transparent; } 30% { background: rgba(184, 64, 44, 0.35); border-color: var(--bad); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .pulse-ok .ring, .pulse-bad .ring { animation: none; } }
 .start { margin-top: 14px; }
-@media (pointer: coarse) { .keys-head, .keys { display: none; } }
+@media (pointer: coarse) { .keys-box { display: none; } }
+.keys-box summary { cursor: pointer; font-weight: 600; margin-top: 8px; }
+
+@media (max-width: 480px) {
+  .hours { flex-wrap: nowrap; gap: 3px; }
+  .hour { padding: 4px 6px; font-size: 0.75rem; }
+  .hour[data-h="5"] { margin-right: 4px; }
+  .board-wrap { gap: 4px; }
+  .side { width: 10px; font-size: 0.8rem; }
+}
+.plant-head { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; padding: 0 8px; }

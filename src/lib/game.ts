@@ -45,6 +45,9 @@ let hour = 2;
 let cursor = 0;
 let playing: number | null = null;
 let solvedShown = false;
+// A fresh solve plays the day once so the player watches it work, then the win card shows.
+let celebrate = false;
+const instantWin = !!(window as unknown as { sunplotInstantWin?: boolean }).sunplotInstantWin;
 
 function left(kind: PieceKind) {
   const used = [...placed.values()].filter((k) => k === kind).length;
@@ -180,7 +183,12 @@ function render() {
   els.clear.disabled = placed.size === 0;
   if ((active === els.undo && els.undo.disabled) || (active === els.clear && els.clear.disabled)) focusBoard();
   els.board.dataset.hour = String(hour);
-  if (result.solved && !solvedShown && playing === null) showWin();
+  if (result.solved && !solvedShown && playing === null) {
+    if (celebrate && !instantWin) {
+      celebrate = false;
+      play(true);
+    } else showWin();
+  }
   if (!result.solved) {
     solvedShown = false;
     els.win.hidden = true;
@@ -242,7 +250,7 @@ function renderHours() {
 }
 
 function renderPlants(plants: ReturnType<typeof evaluate>["plants"]) {
-  els.plants.innerHTML = "";
+  els.plants.innerHTML = `<li class="plant-head" aria-hidden="true"><span></span><span></span><span class="dots">${["8", "10", "12", "2", "4"].map((t, h) => `<span class="dot-label${h === hour ? " now" : ""}">${t}</span>`).join("")}</span></li>`;
   const seen = new Map<string, number>();
   for (const p of plants) {
     const li = document.createElement("li");
@@ -321,6 +329,7 @@ function act(i: number) {
   }
   history.push(new Map(placed));
   placed.set(i, kind);
+  celebrate = true;
   sound.place(kind);
   render();
 }
@@ -350,7 +359,7 @@ function pulseHour(h: number) {
   if (!allOk) sound.bump();
 }
 
-function play() {
+function play(thenWin = false) {
   if (playing !== null) {
     stopPlay();
     render();
@@ -365,7 +374,7 @@ function play() {
     h++;
     if (h > 4) {
       stopPlay();
-      hour = ALL_DAY;
+      hour = thenWin ? 3 : ALL_DAY;
       render();
       return;
     }
@@ -539,7 +548,7 @@ sky.addEventListener(
   { passive: false },
 );
 
-els.play.addEventListener("click", play);
+els.play.addEventListener("click", () => play());
 els.undo.addEventListener("click", undo);
 els.clear.addEventListener("click", () => {
   if (!placed.size) return;

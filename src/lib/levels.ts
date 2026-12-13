@@ -8,8 +8,8 @@ export const LEVELS: LevelDef[] = [
   {
     id: "nap",
     name: "Nap at two",
-    note: "Biscuit naps at 2 pm. At 2 the sun is in the southwest, so shadows fall to the northeast.",
-    rows: ["....", ".C..", "....", "...."],
+    note: "Biscuit naps at 2 pm. The pear's shadow swings past all morning but misses the cat at 2, when the sun is in the southwest and shadows fall to the northeast.",
+    rows: ["....", ".C..", "...T", "...."],
     stakes: 1,
     trellises: 0,
   },

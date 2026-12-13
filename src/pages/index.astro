@@ -45,7 +45,7 @@ const description = "Place stakes and trellises in a small garden. The sun cross
             </svg>
             <div class="sky-sun" id="sky-sun" aria-hidden="true"></div>
             <div class="hours" id="hours" role="radiogroup" aria-label="Time of day"></div>
-            <p class="sky-label">South. Drag the sun, or pick an hour.</p>
+            <p class="sky-label">South. The day runs right to left, 8 am to 4 pm. Drag the sun, or pick an hour.</p>
           </div>
         </section>
 
@@ -92,13 +92,14 @@ const description = "Place stakes and trellises in a small garden. The sun cross
       <div class="help">
         <p>Each plot is one summer day, seen from above with north at the top. The sun crosses the southern sky from east to west, so shadows fall west at 8, north at noon and east at 4.</p>
         <p>Every plant has five dots, one per hour: sun or shade. Place your stakes and trellises so every dot turns green. A trellis casts twice as far as a stake, and you need every piece you're given.</p>
-        <p>Drag the sun to see any hour, or press Play the day and watch.</p>
-        <h3 class="keys-head">Keys</h3>
+                <details class="keys-box">
+        <summary>Keys</summary>
         <ul class="keys">
           <li><kbd>Arrows</kbd> move, <kbd>Enter</kbd> places or removes</li>
           <li><kbd>1</kbd> stake, <kbd>2</kbd> trellis, <kbd>U</kbd> undo</li>
           <li><kbd>Q</kbd> <kbd>E</kbd> earlier and later, <kbd>A</kbd> all day, <kbd>P</kbd> play the day</li>
         </ul>
+        </details>
         <button class="primary start" type="button" data-close>Start planting</button>
         <p class="credit">Made by David V. Kimball with Claude Code. Every picture and sound is drawn or synthesized in code.</p>
       </div>

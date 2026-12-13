@@ -16,6 +16,7 @@ for (const k of ["document", "localStorage", "HTMLElement", "HTMLButtonElement",
   Object.defineProperty(g, k, { value: (window as unknown as Record<string, unknown>)[k], configurable: true, writable: true });
 }
 g.window = window;
+(window as unknown as { sunplotInstantWin: boolean }).sunplotInstantWin = true;
 window.document.body.innerHTML = body;
 const doc = window.document;
 // happy-dom's dialog support varies by version; give it the two methods the game uses.
@@ -41,7 +42,7 @@ test("first visit opens How to play; Close dismisses it", () => {
 test("opens on plot 1 with its title, plants and tray", () => {
   assert.equal(api.current(), 0);
   assert.equal($("#level-name").textContent, "Nap at two");
-  assert.equal(doc.querySelectorAll(".plant").length, 1);
+  assert.equal(doc.querySelectorAll(".plant:not(.plant-head)").length, 1);
   assert.equal(doc.querySelectorAll(".tool").length, 1);
   assert.equal($("#win").hidden, true);
 });
@@ -69,7 +70,7 @@ test("every plot can be solved through the UI, in order, with Next plot", () => 
       cells()[cell].click();
     }
     assert.equal($("#win").hidden, false, `plot ${i + 1} should be won`);
-    assert.equal(doc.querySelectorAll(".plant.happy").length, doc.querySelectorAll(".plant").length);
+    assert.equal(doc.querySelectorAll(".plant.happy").length, doc.querySelectorAll(".plant:not(.plant-head)").length);
     if (i < LEVELS.length - 1) ($("#next-btn") as HTMLButtonElement).click();
   }
   assert.equal($("#win-title").textContent, "The whole garden grows.");
