@@ -60,6 +60,7 @@ function loadLevel(i: number) {
   level = parseLevel(LEVELS[i]);
   placed = new Map();
   history = [];
+  celebrate = false;
   hour = 2;
   solvedShown = false;
   tool = level.def.stakes > 0 ? "stake" : "trellis";
@@ -186,7 +187,7 @@ function render() {
   if (result.solved && !solvedShown && playing === null) {
     if (celebrate && !instantWin) {
       celebrate = false;
-      play(true);
+      play();
     } else showWin();
   }
   if (!result.solved) {
@@ -329,7 +330,7 @@ function act(i: number) {
   }
   history.push(new Map(placed));
   placed.set(i, kind);
-  celebrate = true;
+  celebrate = evaluate(level, placed).solved;
   sound.place(kind);
   render();
 }
@@ -359,7 +360,7 @@ function pulseHour(h: number) {
   if (!allOk) sound.bump();
 }
 
-function play(thenWin = false) {
+function play() {
   if (playing !== null) {
     stopPlay();
     render();
@@ -368,13 +369,13 @@ function play(thenWin = false) {
   let h = 0;
   hour = 0;
   els.play.textContent = "Stop";
-  render();
-  pulseHour(0);
+  // Set the timer before the first render, so render() knows the day is playing
+  // and holds the win card until the last hour.
   playing = window.setInterval(() => {
     h++;
     if (h > 4) {
       stopPlay();
-      hour = thenWin ? 3 : ALL_DAY;
+      hour = ALL_DAY;
       render();
       return;
     }
@@ -382,6 +383,8 @@ function play(thenWin = false) {
     render();
     pulseHour(h);
   }, 900);
+  render();
+  pulseHour(0);
 }
 
 function stopPlay() {
@@ -492,6 +495,7 @@ function undo() {
   if (!prev) return;
   stopPlay();
   placed = prev;
+  celebrate = false;
   els.hint.textContent = "";
   sound.pick();
   render();
